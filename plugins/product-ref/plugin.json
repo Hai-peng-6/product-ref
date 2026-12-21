@@ -1,0 +1,18 @@
+{
+  "name": "product-ref",
+  "displayName": "Product Ref",
+  "version": "0.8.6",
+  "author": {
+    "name": "Hai-peng-6",
+    "url": "https://github.com/Hai-peng-6"
+  },
+  "homepage": "https://github.com/Hai-peng-6/product-ref",
+  "repository": "https://github.com/Hai-peng-6/product-ref",
+  "logo": "assets/logo.svg",
+  "description": "面向 Antigravity 与多 Agent 协同的文创全链路工作室插件（v0.8.6 融合版）：覆盖市场可行性调研、18 大赛道 S/A/B/C/D 分级（阈值 S≥90/A≥83/B≥72/C≥60）与单位经济/BOM多批量/开模/3C 成本测算（wenchuang-market），到需求策划、资源库比对、S1-S5 门禁、T1-T7 路由、多尺寸 T2 与工艺分层 T4 核验、PDF/SVG/刀线去重预检、交付图矢量/高清校验（工程图须 SVG/AI，预览图长边 ≥2000px 且 ≥300DPI）与成果资料库归档（wenchuang-design），并内置本地 stdio MCP 支持 Photoshop 分件 PSD、Illustrator CMYK 矢量稿、CorelDRAW 毫米刀版（动态兼容 CDR 20-27+ 与 OEM 冷启动附着，兼容版输出 X5 传统 RIFF 格式供老版本打开）及 Blender/PowerPoint 连接与断线恢复（wenchuang-environment）。",
+  "suggestedPrompts": [
+    "评估这批文创选品的中国市场可行性：按 S/A/B/C/D 分级排序并测算毛利、开模费与盈亏平衡点",
+    "帮我策划一款文创产品：梳理参数、比对设计资源库、判定 S1-S5 门禁并输出 T1-T7 执行与核验计划",
+    "连接本机 Photoshop / Illustrator / CorelDRAW MCP，按工作单新建分层工程稿并执行复开核验"
+  ]
+}

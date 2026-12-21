@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0F4C81"/>
+      <stop offset="100%" stop-color="#0D9488"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FDE68A"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+  </defs>
+  <!-- 10% margin baked in (12px padding on 128x128 canvas) -->
+  <rect x="13" y="13" width="102" height="102" rx="22" fill="url(#bg)"/>
+  <rect x="19" y="19" width="90" height="90" rx="16" fill="none" stroke="url(#gold)" stroke-width="2.5" stroke-opacity="0.9"/>
+  <!-- Stylized seal & water wave motif ("文" + craft grid) -->
+  <path d="M40 44 L88 44" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round"/>
+  <path d="M64 33 L64 44" stroke="url(#gold)" stroke-width="5.5" stroke-linecap="round"/>
+  <path d="M49 44 C51 64, 62 76, 82 86" fill="none" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round"/>
+  <path d="M79 44 C77 64, 66 76, 46 86" fill="none" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round"/>
+  <!-- Flowing cultural wave at bottom -->
+  <path d="M32 95 Q48 86 64 95 T96 95" fill="none" stroke="url(#gold)" stroke-width="4" stroke-linecap="round"/>
+</svg>

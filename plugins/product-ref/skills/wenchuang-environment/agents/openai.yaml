@@ -1,0 +1,5 @@
+interface:
+  display_name: "文创环境助手"
+  short_description: "检查文创环境、按需补齐软件并连接本机 MCP，支持与其他 Agent 能力协同使用"
+  default_prompt: "请用 $wenchuang-environment 检查本机文创环境，询问安装位置后补齐缺项并连接软件 MCP。"
+

@@ -1,0 +1,154 @@
+(function(job){
+    var U=72/25.4, prev=app.documents.length?app.activeDocument:null;
+    var dialogs=app.userInteractionLevel, coord=app.coordinateSystem;
+    var d=null, stage="init", ax=0, ay=0;
+    function xy(x,y){return [ax+x*U,ay-y*U];}
+    function origin(){var ab=d.artboards[0].artboardRect;ax=ab[0];ay=ab[1];}
+    function color(a){var c=new CMYKColor();c.cyan=a[0];c.magenta=a[1];c.yellow=a[2];c.black=a[3];return c;}
+    function style(path,p){
+        path.filled=!!p.fill;
+        if(p.fill)path.fillColor=color(p.fill);
+        path.stroked=!!p.stroke;
+        if(p.stroke){path.strokeColor=color(p.stroke);path.strokeWidth=p.mm*U;}
+        path.fillOverprint=false;path.strokeOverprint=false;
+    }
+    function simple(parent,p){
+        var path, b=p.box, pts=[],i,n;
+        if(p.kind==="rect"||p.kind==="ellipse"){
+            var top=ay-b[1]*U,left=ax+b[0]*U;
+            if(p.kind==="ellipse")path=parent.pathItems.ellipse(top,left,b[2]*U,b[3]*U);
+            else if(p.radius)path=parent.pathItems.roundedRectangle(top,left,b[2]*U,b[3]*U,p.radius*U,p.radius*U);
+            else path=parent.pathItems.rectangle(top,left,b[2]*U,b[3]*U);
+        }else{
+            path=parent.pathItems.add();
+            for(i=0;i<p.nodes.length;i++){n=p.nodes[i];pts.push(xy(n[0],n[1]));}
+            path.setEntirePath(pts);
+            path.closed=p.closed;
+            for(i=0;i<p.nodes.length;i++){
+                n=p.nodes[i];
+                if(n.length===6){
+                    var v=path.pathPoints[i];
+                    v.leftDirection=xy(n[2],n[3]);v.rightDirection=xy(n[4],n[5]);
+                }
+            }
+        }
+        return path;
+    }
+    function paint(obj,p){
+        var i;
+        if(obj.typename==="PathItem")style(obj,p);
+        else if(obj.typename==="CompoundPathItem")style(obj.pathItems[0],p);
+        else if(obj.typename==="GroupItem"){
+            for(i=0;i<obj.pageItems.length;i++)paint(obj.pageItems[i],p);
+        }else throw Error("Unsupported result "+obj.typename);
+    }
+    function draw(layer,p){
+        var obj;
+        if(p.kind==="boolean"){
+            var commands={union:"Live Pathfinder Add",subtract:"Live Pathfinder Subtract",intersect:"Live Pathfinder Intersect",exclude:"Live Pathfinder Exclude"};
+            var g=layer.groupItems.add(),pre=d.pathItems.length;
+            for(var i=0;i<2;i++){
+                var child=simple(g,p.inputs[i]);
+                style(child,{fill:[0,0,0,100]});
+                child.zOrder(ZOrderMethod.BRINGTOFRONT);
+            }
+            if(app.activeDocument!==d)throw Error("Document changed");
+            d.selection=null;g.selected=true;
+            if(!d.selection || d.selection.length!==1)throw Error("Cannot select boolean pair");
+            app.executeMenuCommand(commands[p.op]);app.executeMenuCommand("expandStyle");
+            if(!d.selection || d.selection.length!==1 || d.pathItems.length<=pre)throw Error("Empty boolean result");
+            obj=d.selection[0];d.selection=null;
+        }else if(p.kind==="text"){
+            var tf=layer.textFrames.pointText(xy(p.at[0],p.at[1]));
+            tf.contents=p.text;
+            var attr=tf.textRange.characterAttributes;
+            attr.textFont=app.textFonts.getByName(p.font);
+            attr.size=p.size*U;
+            obj=tf.createOutline();
+        }else obj=simple(layer,p);
+        paint(obj,p);
+        obj.name=p.name;
+        d.selection=null;
+    }
+    function num(q){return Math.round(q*100000)/100000;}
+    function point(v){return [num((v[0]-ax)/U),num((ay-v[1])/U)];}
+    function col(c){
+        if(c.typename!=="CMYKColor")throw Error("Expected CMYK, got "+c.typename);
+        return [num(c.cyan),num(c.magenta),num(c.yellow),num(c.black)].join(",");
+    }
+    function dump(){
+        var ab=d.artboards[0].artboardRect;
+        if(d.documentColorSpace!==DocumentColorSpace.CMYK || d.artboards.length!==1 || d.textFrames.length || d.rasterItems.length || d.placedItems.length)
+            throw Error("Unexpected document mode, pages, text, or linked/raster content");
+        var lines=["OK",num((ab[2]-ab[0])/U),num((ab[1]-ab[3])/U),d.layers.length,d.pathItems.length];
+        for(var i=0;i<d.layers.length;i++)lines.push("L|"+encodeURIComponent(d.layers[i].name));
+        for(var j=0;j<d.pathItems.length;j++){
+            var item=d.pathItems[j],group=item,pts=[];
+            while(group.parent.typename!=="Layer")group=group.parent;
+            for(var k=0;k<item.pathPoints.length;k++){
+                var q=item.pathPoints[k], a=point(q.anchor), l=point(q.leftDirection),r=point(q.rightDirection);
+                pts.push(a.concat(l,r).join(","));
+            }
+            lines.push(["P",encodeURIComponent(item.layer.name),encodeURIComponent(group.name),
+               item.closed?1:0,num(item.area/U/U),item.filled?col(item.fillColor):"",
+               item.stroked?col(item.strokeColor):"",item.stroked?num(item.strokeWidth/U):0,
+               pts.join(";")].join("|"));
+        }
+        var stream=new File(job.dir+"/paths.txt");stream.encoding="UTF-8";
+        if(!stream.open("w"))throw Error("Cannot write geometry");
+        stream.write(lines.join("\n"));stream.close();
+    }
+    function mark(s){
+        try{
+            var f=new File(job.dir+"/stage.txt");f.encoding="UTF-8";
+            if(f.open("w")){f.write(s);f.close();}
+        }catch(e1){}
+    }
+    try{
+        app.userInteractionLevel=UserInteractionLevel.DONTDISPLAYALERTS;
+        app.coordinateSystem=CoordinateSystem.DOCUMENTCOORDINATESYSTEM;
+        var ai=new File(job.dir+"/master.ai");
+        if(job.create){
+            stage="new";
+            d=app.documents.add(DocumentColorSpace.CMYK,job.width_mm*U,job.height_mm*U);
+            origin();mark("new");
+            for(var i=0;i<job.layers.length;i++){
+                var layer=i===0?d.layers[0]:d.layers.add(), data=job.layers[i];
+                layer.name=data.name;
+                for(var j=0;j<data.items.length;j++){
+                    var p=data.items[j];stage="draw "+p.name;draw(layer,p);
+                }
+            }
+            stage="save AI";d.selection=null;mark("save AI");
+            var opts=new IllustratorSaveOptions();
+            opts.pdfCompatible=true;opts.compressed=true;
+            d.saveAs(ai,opts);
+            d.close(SaveOptions.DONOTSAVECHANGES);d=null;
+        }
+        stage="reopen";mark("reopen");
+        d=app.open(ai);origin();stage="paths";mark("paths");dump();
+        if(job.create){
+            stage="preview";mark("preview");
+            var png=new ExportOptionsPNG24();
+            png.antiAliasing=true;png.artBoardClipping=true;png.transparency=false;
+            png.horizontalScale=png.verticalScale=Math.min(400,2000*100/(U*Math.max(job.width_mm,job.height_mm)));
+            d.exportFile(new File(job.dir+"/preview.png"),ExportType.PNG24,png);
+            stage="PDF";mark("PDF");
+            for(var t=d.layers.length-1;t>=0;t--){
+                if(/^(CUT|刀线|刀版|GUIDE|NOTE)/i.test(d.layers[t].name))d.layers[t].remove();
+            }
+            var opt=new PDFSaveOptions(),b=job.bleed_mm*U;
+            d.artboards[0].artboardRect=[ax-b,ay+b,ax+job.width_mm*U+b,ay-job.height_mm*U-b];
+            opt.preserveEditability=false;opt.viewAfterSaving=false;
+            opt.bleedLink=true;opt.bleedOffsetRect=[0,0,0,0];
+            d.saveAs(new File(job.dir+"/sheet.pdf"),opt);
+        }
+        return "OK";
+    }catch(e){
+        return "ERROR "+stage+" line "+e.line+" "+e.message;
+    }finally{
+        try{if(d)d.close(SaveOptions.DONOTSAVECHANGES);}catch(e1){}
+        try{if(prev)prev.activate();}catch(e2){}
+        try{app.coordinateSystem=coord;}finally{app.userInteractionLevel=dialogs;}
+    }
+})(/*JOB*/);

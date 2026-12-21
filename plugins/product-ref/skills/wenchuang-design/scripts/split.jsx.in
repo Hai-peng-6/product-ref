@@ -1,0 +1,34 @@
+#target photoshop
+(function(input) {
+    var units = app.preferences.rulerUnits, src, doc;
+    var path = new File(input[0]);
+    if (!path.exists) throw Error("Missing generated image");
+    for (var j=0; j<app.documents.length; j++) {
+        var opened = null;
+        try { opened = app.documents[j].fullName.fsName; } catch (ignore) {}
+        if (opened === path.fsName) throw Error("Close the generated source before running");
+    }
+    try {
+        app.preferences.rulerUnits = Units.PIXELS;
+        src = app.open(path);
+        try {
+            if (src.width.as("px") !== input[2] || src.height.as("px") !== input[3]) throw Error("Source size changed");
+            doc = src.duplicate("Parts_review", true);
+        } finally { src.close(SaveOptions.DONOTSAVECHANGES); }
+        app.activeDocument = doc;
+        var base = doc.activeLayer;
+        if (base.isBackgroundLayer) base.isBackgroundLayer = false;
+        base.name = "SOURCE_SPLIT";
+        for (var i=0; i<input[1].length; i++) {
+            var p=input[1][i], l=p[1], t=p[2], r=p[3], b=p[4];
+            doc.activeLayer = base;
+            doc.selection.select([[l,t],[r,t],[r,b],[l,b]],SelectionType.REPLACE,0,false);
+            executeAction(charIDToTypeID("CpTL"), undefined, DialogModes.NO);
+            doc.activeLayer.name=p[0];
+            doc.selection.deselect();
+        }
+        base.visible=false;
+        base.allLocked=true;
+        doc.activeLayer=doc.layers[0];
+    } finally { app.preferences.rulerUnits=units; }
+})(/*INPUT*/);

@@ -1,0 +1,63 @@
+<!doctype html><html lang="zh-CN"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>文创方案评审</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f5ef;color:#183d38;font:15px/1.7 "Microsoft YaHei",sans-serif}header{background:#103e3b;color:#fffdf5;padding:32px 0 36px}main,.wrap{width:min(1190px,92vw);margin:auto}header small{color:#bfd6c8;letter-spacing:.16em}h1,h2,h3,p{margin:0}h1{font:600 clamp(26px,3vw,40px)/1.45 "SimSun",serif;margin:14px 0}h2{font-size:22px;margin:32px 0 14px}h3{font-size:20px;line-height:1.4}header p{max-width:870px;color:#e4efec}section{padding-bottom:16px}article{background:white;padding:22px;display:flex;flex-direction:column;gap:12px;border:2px solid transparent;overflow-wrap:anywhere}article.sel{border-color:#137065}article small,b{color:#99622d}article button{margin-top:auto}.swatches{display:flex;height:38px;overflow:hidden}.swatches span{flex:1;display:grid;place-items:center;font-size:11px;letter-spacing:.03em}button{cursor:pointer;background:#14544b;color:white;border:0;padding:11px 17px;font:inherit;border-radius:3px}button:disabled{opacity:.52;cursor:default}button[aria-pressed=true]{background:#975021}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(304px,100%),1fr));gap:16px}.hint{background:#e6eee8;padding:16px 22px;margin-top:16px;border-left:4px solid #2b7566}.split{display:grid;grid-template-columns:1.1fr 1fr;gap:24px}dl{margin:0}dt{font-weight:bold;margin:6px 0 0;color:#386c62}dd{margin:0;color:#283f3d}table{width:100%;border-collapse:collapse;background:#fff}td,th{border-bottom:1px solid #dbe1db;padding:9px 12px;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#e1eae3}td:first-child{font-weight:bold}td:last-child{color:#526960}summary{cursor:pointer;font-weight:600;margin:12px 0}details{padding:5px 0;border-bottom:1px solid #cfd9d3}textarea{display:block;width:100%;padding:12px;font:inherit;min-height:80px;margin:10px 0;border:1px solid #96aca5}footer{margin:24px 0 48px}#state{margin:0 12px} .over{overflow-x:auto}#ref{overflow-wrap:anywhere}#reset{background:transparent;color:#375c50;text-decoration:underline}.minor{font-size:13px;color:#607770}ul{padding-left:20px}
+@media(max-width:720px){.split{display:block}.over table{min-width:590px}article{padding:16px}#state{display:block;margin:8px 0}}@media print{header{background:white;color:#123;padding:10px}header p,header small{color:#234}button,textarea,#state,.minor{display:none}body{background:white;font-size:11px}article,tr,dl{break-inside:avoid}.grid{display:block}article{margin:8px 0;border:1px solid #cedbd0}h2{margin:10px 0}.swatches{print-color-adjust:exact}.over{overflow:visible}}#production td:first-child{white-space:nowrap}#production td:nth-child(2){min-width:8em}#production td:last-child{min-width:10em}#production .hint{margin:8px 0;padding:11px 14px}</style>
+<header><div class="wrap"><small>文创工程工作室　 /　 设计评审</small><h1 id="title"></h1><p id="brief"></p></div></header>
+<main>
+<div id="advice" class="hint"></div>
+<section><h2>01　设计方向</h2><div class="grid" id="cards"></div>
+<footer><fieldset style="border:1px solid #bccfc5;border-radius:10px;padding:12px 18px;margin:16px 0"><legend>交付选择 · 追加制作项</legend>
+<div id="extras" style="display:flex;flex-wrap:wrap;gap:18px"></div>
+<div id="formats" style="display:flex;flex-wrap:wrap;gap:18px;margin-top:10px"></div><p class="minor">项目原有格式与必需工艺会保留。分解图须先带原图生图，再进 PS 分件。刀版图须独立生图并校准矢量母版。</p></fieldset><label for="comment">修改意见</label><textarea id="comment" placeholder="记录想保留或调整的细节。"></textarea>
+<button id="save" disabled>导出选定方向</button><button id="reset">取消选择</button><span id="state" aria-live="polite"></span>
+<p class="minor">导出 JSON 后可交给下一个 Agent。选择仅代表创意方向，未确认的参数仍需复核。页面不会自动保存。</p></footer></section>
+<div class="split"><section><h2>02　统一风格</h2><div id="palette"></div><dl id="style"></dl></section><section><h2>03　待确认与打样</h2><div id="questions"></div><ul id="warnings"></ul></section></div>
+<section><h2>04　参数与依据</h2><div id="params" class="over"></div></section>
+<section><h2>05　文化元素与来源</h2><div id="elements" class="over"></div><div id="ref"></div></section>
+<section id="production"><h2>06　制作清单与规范</h2><p class="minor">已核对两份资源原件。选择方向后，仅列出该方案的制作范围。案例参考需按项目取舍。</p>
+<div id="scopes"></div><details><summary>查看两份依据文件</summary><ul id="sourceFiles"></ul></details></section>
+</main>
+<script type="application/json" id="dataset">__DATA__</script>
+<script>
+const data=JSON.parse(document.getElementById('dataset').textContent), $=id=>document.getElementById(id);
+function node(p,t,v=''){const e=document.createElement(t);e.textContent=v;p.append(e);return e}
+function row(p,k,v){node(p,'dt',k);node(p,'dd',v||'未给定')}
+function table(el,heads,rows){const t=node(el,'table'),h=node(t,'tr');heads.forEach(x=>node(h,'th',x));rows.forEach(r=>{const tr=node(t,'tr');r.forEach(v=>node(tr,'td',v))})}
+function colors(p,cs){let band=node(p,'div');band.className='swatches';cs.forEach(x=>{let b=node(band,'span',x);b.style.backgroundColor=x;let [r,g,v]=x.slice(1).match(/../g).map(y=>parseInt(y,16));b.style.color=r*.3+g*.59+v*.11>145?'#121818':'white'})}
+document.title=$('title').textContent=data.项目;$('brief').textContent=data.原文;
+node($('advice'),'b','建议先看 '+data.建议.编号+'　');node($('advice'),'span',data.建议.理由);
+const extras=['分解图','分层PSD','刀版图','印刷','包装'].map(v=>{const label=node($('extras'),'label');const box=node(label,'input');box.type='checkbox';box.value=v;box.checked=(data.交付选择||[]).includes(v);label.appendChild(document.createTextNode(' '+v));return box});
+const formats=['PDF','CDR','PSD','SVG','DXF','AI','PNG','JPG','OBJ'].map(v=>{const label=node($('formats'),'label');const box=node(label,'input');box.type='checkbox';box.value=v;box.checked=(data.追加格式||[]).includes(v);label.appendChild(document.createTextNode(' '+v));return box});
+let chosen=null;const buttons=[];
+function drawScope(n){
+ const dest=$('scopes');dest.replaceChildren();
+ const items=n?[[n,data.全部清单[n]]]:Object.entries(data.全部清单);
+ for(const [id,scope] of items){
+   const wrap=node(dest,'details');wrap.open=!!n||items.length===1;
+   node(wrap,'summary','方向 '+id+'　'+scope.产品+'　·　'+scope.制作项.length+' 项');
+   if(!scope.有专项示意)node(wrap,'p','PPT 未匹配到此款专属示意。').className='minor';
+   for(const c of scope.参数核对){
+     const a=node(wrap,'div');a.className='hint';node(a,'b',c.结果+' · '+c.项目+'　');node(a,'span',c.说明+'（'+c.依据+'）');
+   }
+   let t=node(wrap,'div');t.className='over';t.style.marginTop='16px';
+   table(t,['类型','制作部分','制作规范或动作','依据'],scope.制作项.map(v=>[v.类别,v.制作部分,v.规范或动作,v.依据]));
+   const ev=node(wrap,'details');node(ev,'summary','核对 Word 原文和 PPT 页码');
+   for(const e of scope.证据){node(ev,'b',e.位置);node(ev,'p',e.原文||e.标题||'图示页，请查看原件')}
+ }
+ $('warnings').replaceChildren();
+ for(const v of (n?data.分版提醒[n]:data.总提醒))node($('warnings'),'li',v);
+}
+for(const f of Object.keys(Object.values(data.全部清单)[0].文件校验))node($('sourceFiles'),'li',f);
+function select(n){chosen=n;drawScope(n);buttons.forEach(([e,b,k])=>{let active=n===k;e.classList.toggle('sel',active);b.setAttribute('aria-pressed',String(active));b.textContent=active?'已选 '+k:'选择 '+k});$('save').disabled=!chosen;$('state').textContent=chosen?'当前方向 '+chosen:'尚未选定'}
+for(const a of data.方案){const e=node($('cards'),'article');node(e,'small','方向 '+a.编号+'　/　'+a.元素.join(' + '));node(e,'h3',a.名称);colors(e,a.用色);node(e,'p',a.立意);let dl=node(e,'dl');for(const k of ['构图','工艺','取舍','验证'])row(dl,k,a[k]);const b=node(e,'button');b.onclick=()=>select(a.编号);buttons.push([e,b,a.编号])}
+select(data.选定编号);$('reset').onclick=()=>select(null);
+$('comment').value=data.修改意见||'';
+$('save').onclick=()=>{if(!chosen)return;let result={...data,追加格式:formats.filter(e=>e.checked).map(e=>e.value),交付选择:extras.filter(e=>e.checked).map(e=>e.value),选定编号:chosen,阶段:'已选方向，待深化',修改意见:$('comment').value};result.创作指令={[chosen]:data.全部指令[chosen]};result.制作清单={[chosen]:data.全部清单[chosen]};result.工艺提醒=data.分版提醒[chosen];if(result.修改意见.trim())result.清单状态='有修改意见，须复核参数后重新比对';delete result.全部清单;delete result.分版提醒;delete result.总提醒;delete result.全部指令;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(result,null,2)],{type:'application/json'}));a.download='文创方向_'+chosen+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};
+colors($('palette'),data.风格.色板);for(const [k,v] of Object.entries(data.风格))if(k!='色板')row($('style'),k,Array.isArray(v)?v.join('、'):v);
+for(const v of data.问题)node($('questions'),'p',v).className='hint';
+
+table($('params'),['参数','当前值','状态','依据'],Object.entries(data.参数).map(([k,p])=>[k,Array.isArray(p.值)?p.值.join(' × ')+' mm':p.值||'未给定',p.状态,p.依据]));
+table($('elements'),['元素','依据','观察','设计转译','使用边界'],data.元素.map(e=>[e.编号+' '+e.名称,e.属性+' · '+e.来源,e.观察,e.转译,e.边界]));
+for(const s of data.来源){let el=node($('ref'),'details');node(el,'summary',s.编号+'　'+s.定位+'　'+s.类型);node(el,'p',s.摘录)}
+</script></html>
+

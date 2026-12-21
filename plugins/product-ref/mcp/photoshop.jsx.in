@@ -1,0 +1,111 @@
+(function (job) {
+    var prev = app.documents.length ? app.activeDocument : null;
+    var units=app.preferences.rulerUnits, dialogs=app.displayDialogs;
+    var doc=null, src=null, phase="init";
+    function px(v){return Math.round(v.as("px"));}
+    function box(layer){
+        var b=layer.bounds;
+        return [px(b[0]),px(b[1]),px(b[2]),px(b[3])];
+    }
+    function hasMask(layer) {
+        doc.activeLayer=layer;
+        var r=new ActionReference(), s=stringIDToTypeID;
+        r.putEnumerated(s("layer"),s("ordinal"),s("targetEnum"));
+        var desc=executeActionGet(r);
+        return desc.hasKey(s("hasUserMask")) && desc.getBoolean(s("hasUserMask"));
+    }
+    function mask(layer,p) {
+        var c=charIDToTypeID;
+        doc.activeLayer=layer;
+        doc.selection.select(p.polygon,SelectionType.REPLACE,0,false);
+        for(var j=0;j<p.holes.length;j++)
+            doc.selection.select(p.holes[j],SelectionType.DIMINISH,0,false);
+        var b=doc.selection.bounds;
+        if (!b || px(b[2])<=px(b[0]) || px(b[3])<=px(b[1])) throw Error("empty selection");
+        var a=new ActionDescriptor(), r=new ActionReference();
+        a.putClass(c("Nw  "),c("Chnl"));
+        r.putEnumerated(c("Chnl"),c("Chnl"),c("Msk "));
+        a.putReference(c("At  "),r);
+        a.putEnumerated(c("Usng"),c("UsrM"),c("RvlS"));
+        executeAction(c("Mk  "),a,DialogModes.NO);
+        doc.selection.deselect();
+        if(!hasMask(layer))throw Error("missing layer mask");
+    }
+    function png(path){
+        var opt=new PNGSaveOptions();
+        opt.interlaced=false;
+        doc.saveAs(new File(path),opt,true,Extension.LOWERCASE);
+    }
+    function readBack(){
+        var rows=["OK",px(doc.width),px(doc.height),doc.resolution,doc.layers.length];
+        for(var n=0;n<doc.layers.length;n++){
+            var l=doc.layers[n];
+            var seen=l.visible, lock=l.allLocked;
+            rows.push([encodeURIComponent(l.name),seen?1:0,lock?1:0,Math.round(l.opacity),hasMask(l)?1:0,box(l).join(",")].join("|"));
+        }
+        return rows.join("\n");
+    }
+    try{
+        app.displayDialogs=DialogModes.NO;
+        app.preferences.rulerUnits=Units.PIXELS;
+        if(job.create){
+            phase="canvas";
+            var white=job.background==="white";
+            doc=app.documents.add(UnitValue(job.width,"px"),UnitValue(job.height,"px"),job.ppi,
+                "Wenchuang_"+job.id,NewDocumentMode.RGB,white?DocumentFill.WHITE:DocumentFill.TRANSPARENT);
+            var initial=doc.activeLayer;
+            if(white){initial.isBackgroundLayer=false;initial.name="BASE_WHITE";initial.allLocked=true;}
+            for(var i=0;i<job.layers.length;i++){
+                var p=job.layers[i];
+                phase="open "+i;
+                src=app.open(new File(p.path));
+                if(px(src.width)!==p.width || px(src.height)!==p.height || src.layers.length!==1)
+                    throw Error("source dimensions or layers changed");
+                var from=src.activeLayer, original=box(from);
+                var layer=from.duplicate(doc,ElementPlacement.PLACEATBEGINNING);
+                src.close(SaveOptions.DONOTSAVECHANGES);src=null;
+                app.activeDocument=doc;
+                if(!white && i===0) initial.remove();
+                phase="place "+i;
+                doc.activeLayer=layer;
+                layer.name=p.name;
+                var dest=box(layer),dx=original[0]+p.x-dest[0],dy=original[1]+p.y-dest[1];
+                if(dx||dy)layer.translate(UnitValue(dx,"px"),UnitValue(dy,"px"));
+                if(p.polygon){phase="mask "+i;mask(layer,p);}
+                layer.opacity=p.opacity;
+                layer.visible=p.visible;
+                layer.allLocked=p.locked;
+            }
+            phase="save";
+            var opt=new PhotoshopSaveOptions();
+            opt.layers=true;opt.embedColorProfile=true;opt.alphaChannels=true;
+            doc.saveAs(new File(job.psd),opt,true,Extension.LOWERCASE);
+            doc.close(SaveOptions.DONOTSAVECHANGES);doc=null;
+        }
+        phase="reopen";
+        doc=app.open(new File(job.psd));
+        phase="metadata";
+        var info=readBack();
+        if(job.create){
+            phase="preview";
+            for(var v=0;v<job.layers.length;v++)doc.layers[job.layers.length-1-v].visible=job.layers[v].visible;
+            png(job.dir+"/preview.png");
+            for(var k=0;k<doc.layers.length;k++)doc.layers[k].visible=false;
+            for(var q=0;q<job.layers.length;q++){
+                phase="cutout "+q;
+                var part=doc.layers[job.layers.length-1-q];
+                part.visible=true;
+                png(job.dir+"/part_"+(q+1)+".png");
+                part.visible=false;
+            }
+        }
+        return info;
+    }catch(e){
+        return "ERROR "+phase+" line "+e.line+" "+e.message;
+    }finally{
+        try{if(src)src.close(SaveOptions.DONOTSAVECHANGES);}catch(e1){}
+        try{if(doc)doc.close(SaveOptions.DONOTSAVECHANGES);}catch(e2){}
+        try{if(prev)app.activeDocument=prev;}catch(e3){}
+        try{app.preferences.rulerUnits=units;}finally{app.displayDialogs=dialogs;}
+    }
+})(/*INPUT*/);

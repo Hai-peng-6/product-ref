@@ -1,0 +1,17 @@
+{
+  "name": "product-ref",
+  "version": "0.8.6",
+  "description": "支持带图生成分解图与刀版预览、Photoshop MCP 分件、Illustrator MCP 矢量构图与 CMYK 印刷稿、CorelDRAW MCP 毫米刀版与工艺分版、本机 Blender 后台脚本建模核验与只读探测、可编辑蒙版及复开检查、刀线去重、同版核对及交付格式验证。支持与其他 Agent 及宿主客户端能力协同使用（如联网查证、内置/外部生图、本地工作流及其他 MCP 协作）。覆盖文创需求策划、设计资源库比对、S1-S5 门禁与库外重索引新编号、T1-T7 执行路由、自动自检与用户检查回环，以及最终输出通过结果并注入独立成果资料库。支持 Windows 环境补齐和本地 MCP 连接检测与断线恢复。",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Product Ref",
+    "shortDescription": "文创全流程策划、路由、自检回环与成果资料库",
+    "category": "Productivity",
+    "defaultPrompt": [
+      "输出用户检查通过的最终成果并注入项目资料库",
+      "对本项目执行自检并生成用户检查单，不通过时询问修改或重做并重新定位流程",
+      "根据资源库比对结果执行门禁判定并生成 T1-T7 执行计划",
+      "比对设计资源库，列出本项目的制作部分和规范"
+    ]
+  }
+}

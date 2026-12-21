@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "product-ref": {
+      "command": "<独立运行环境>/venv/Scripts/python.exe",
+      "args": [
+        "-I",
+        "-B",
+        "<独立运行环境>/mcp/product-ref/server.py"
+      ],
+      "env": {
+        "WENCHUANG_BLENDER": "<可选:本机Blender路径/blender.exe>",
+        "WENCHUANG_PS_ROOT": "<项目工作区>/studio_workspaces/ps",
+        "WENCHUANG_AI_ROOT": "<项目工作区>/studio_workspaces/ai",
+        "WENCHUANG_CDR_ROOT": "<项目工作区>/studio_workspaces/cdr"
+      }
+    }
+  }
+}

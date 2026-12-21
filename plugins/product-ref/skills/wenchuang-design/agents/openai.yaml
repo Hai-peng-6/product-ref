@@ -1,0 +1,4 @@
+interface:
+  display_name: "文创需求与创意设计"
+  short_description: "支持与其他 Agent 能力协同：文创全流程策划、资源库比对、门禁路由、自检回环与成果资料库注入"
+  default_prompt: "请用 $wenchuang-design（可协同当前 Agent 的检索、生图与其他工具能力）运行文创策划、比对、执行路由、自检与用户检查，并在通过后输出最终成果注入项目资料库。"

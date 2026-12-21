@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+
+# Local runtime, workspaces, backups & temporary files
+studio_workspaces/
+runtime/
+downloads/
+wheels/
+*.bak
+*.bak*
+mcp_config.json.bak*
+*.tmp
+*.log
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Prevent accidental commit of local proprietary/private design spec originals
+plugins/product-ref/skills/wenchuang-design/assets/设计资源库/*.docx
+plugins/product-ref/skills/wenchuang-design/assets/设计资源库/*.pptx
+plugins/product-ref/skills/wenchuang-design/assets/设计资源库/*.pdf
+plugins/product-ref/skills/wenchuang-design/assets/设计资源库/*.xlsx

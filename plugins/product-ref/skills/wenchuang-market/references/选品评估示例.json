@@ -1,0 +1,42 @@
+{
+  "project": "个人轻资产文创首批选品测试",
+  "role": "个人轻资产创业（预算 ¥5,000-¥15,000）",
+  "items": [
+    {
+      "name": "去班味宋锦迷你祈福香囊包挂",
+      "category": "新中式祈福轻饰品",
+      "est_cost": "¥10-14",
+      "target_price": "¥68-89",
+      "channels": ["小红书", "抖音"],
+      "scores": {"market": 92, "social": 95, "moat": 88, "economics": 94, "feasibility": 94},
+      "notes": "主袋通用，替换黄铜文案福牌低成本扩展多SKU"
+    },
+    {
+      "name": "打工人精神状态磁吸滑轨工位冰箱贴",
+      "category": "立体互动轻谷子",
+      "est_cost": "¥9-13",
+      "target_price": "¥49-68",
+      "channels": ["抖音", "小红书", "B站"],
+      "scores": {"market": 94, "social": 95, "moat": 90, "economics": 88, "feasibility": 92},
+      "notes": "胡桃木+磨砂亚克力三层激光切割，免开五金模，30件起订"
+    },
+    {
+      "name": "常规印刷文旅帆布托特包",
+      "category": "布艺袋类",
+      "est_cost": "¥12",
+      "target_price": "¥45",
+      "channels": ["小红书"],
+      "scores": {"market": 60, "social": 62, "moat": 55, "economics": 68, "feasibility": 85},
+      "notes": "单卖易滞销，建议改为满赠或换购"
+    },
+    {
+      "name": "复古版画纪念纸币",
+      "category": "纸制品",
+      "est_cost": "¥3",
+      "target_price": "¥29",
+      "channels": ["小红书", "淘宝"],
+      "scores": {"market": 68, "social": 74, "moat": 70, "economics": 80, "feasibility": 40},
+      "notes": "需检查货币相关合规红线"
+    }
+  ]
+}
